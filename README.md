@@ -1,6 +1,6 @@
 # Distributed Invoice Retrieval System — Engineering Case Study
 
-> *"I can't show you the proprietary code, but I can show you exactly how I navigated the feature, problems i faced."*
+> *"I can't show you the proprietary code, but I can show you exactly how I think as an engineer."*
 
 ---
 
@@ -16,7 +16,6 @@
 8. [Failure Handling](#8-failure-handling)
 9. [Production Incident (P0)](#9-production-incident-p0)
 10. [Lessons Learned](#10-lessons-learned)
-11. [Phase 2 — Query-Based Search](#11-phase-2--query-based-search)
 
 ---
 
@@ -152,6 +151,14 @@ On-demand invoice URLs are not populated at order creation time — they are wri
 **Endpoint 2:** `GET /invoices/:token` — public, no auth. Called by the chatbot *client* (user's device) when they tap "View Invoice". Token IS the credential.
 
 This split keeps the list endpoint fast — PDF downloads only happen on user clicks, not at list time.
+
+### Redis Short-Link Pattern
+
+![Redis Short-Link Pattern](diagrams/redis-shortlink.png)
+
+### S3 PDF Caching Flow
+
+![S3 PDF Caching Flow](diagrams/s3-caching.png)
 
 ---
 
@@ -289,33 +296,6 @@ Zero changes in the Invoice Service, Redirect Controller, S3 Service, or any oth
 **Best-effort over all-or-nothing for non-critical sub-operations.** For operations that enhance a response rather than constitute it, prefer best-effort semantics. A partial invoice list is a degraded experience. A failed invoice list is a broken one.
 
 **The adapter pattern is operational resilience, not just code structure.** Fixing the P0 inside the Adapter rather than the service layer was about minimising blast radius under production pressure — not clean code.
-
----
-
-## 11. Phase 2 — Query-Based Search
-
-Phase 1 always returns the latest 5 invoices. Phase 2 (planned) extends the same endpoint with optional search parameters — no new endpoint, no breaking changes.
-
-| Call | Behavior |
-|---|---|
-| `GET /invoices` | Latest 5 (existing — unchanged) |
-| `GET /invoices?invoice_number=XXX` | Exact match — Non-OD only |
-| `GET /invoices?order_number=XXX` | Exact match — OD only |
-| `GET /invoices?from=YYYY-MM-DD&to=YYYY-MM-DD` | Latest 5 in date range |
-| `GET /invoices?month=YYYY-MM` | Latest 5 in month |
-| `GET /invoices?year=YYYY` | Latest 5 in year |
-
-Key rules carried forward: only one search method per request, empty results return `200 { invoices: [], count: 0 }` not a 404, OD date searches reject periods older than 4 months (stored URLs expire).
-
----
-
-## Redis Short-Link Pattern
-
-![Redis Short-Link Pattern](diagrams/redis-shortlink.png)
-
-## S3 Caching Flow
-
-![S3 PDF Caching Flow](diagrams/s3-caching.png)
 
 ---
 
