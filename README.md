@@ -1,6 +1,6 @@
 # Distributed Invoice Retrieval System — Engineering Case Study
 
-> *"I can't show you the proprietary code, but I can show you exactly how I think as an engineer."*
+> *"I can't show you the proprietary code, but I can show you exactly how I navigated the feature, problems i faced."*
 
 ---
 
