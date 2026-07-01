@@ -69,7 +69,7 @@ The chatbot needed one clean endpoint. The backend had to hide all of this compl
 
 ## 3. Existing Operational Workflow
 
-### Before
+### Before vs After
 
 ![Before vs After Architecture](diagrams/before-after.png)
 
